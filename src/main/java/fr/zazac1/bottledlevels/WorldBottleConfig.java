@@ -3,8 +3,8 @@ package fr.zazac1.bottledlevels;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -25,13 +25,9 @@ public final class WorldBottleConfig {
     private static MinecraftServer loadedServer;
     private static WorldBottleConfig loadedConfig;
 
-    /** Capacity expressed in whole levels. */
     public int maxLevels = 30;
-    /** Whether a successful deposit hurts the depositing player. */
     public boolean damageOnDeposit = false;
-    /** Damage dealt once per successful deposit, in health points. */
     public float depositDamage = 2.0f;
-    /** Cooldown after a successful deposit or drink, in seconds. Zero disables it. */
     public int cooldownSeconds = 5;
 
     public static WorldBottleConfig get(MinecraftServer server) {
@@ -45,8 +41,7 @@ public final class WorldBottleConfig {
     public static void save(MinecraftServer server) {
         WorldBottleConfig config = get(server);
         normalize(config);
-        Path file = file(server);
-        try (Writer writer = Files.newBufferedWriter(file)) {
+        try (Writer writer = Files.newBufferedWriter(file(server))) {
             GSON.toJson(config, writer);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to save Bottled Levels world configuration", e);
@@ -54,8 +49,8 @@ public final class WorldBottleConfig {
     }
 
     private static WorldBottleConfig load(MinecraftServer server) {
-        Path file = file(server);
         WorldBottleConfig config = new WorldBottleConfig();
+        Path file = file(server);
         if (Files.exists(file)) {
             try (Reader reader = Files.newBufferedReader(file)) {
                 WorldBottleConfig read = GSON.fromJson(reader, WorldBottleConfig.class);
@@ -69,12 +64,12 @@ public final class WorldBottleConfig {
     }
 
     private static Path file(MinecraftServer server) {
-        return server.getSavePath(WorldSavePath.ROOT).resolve("bottled_levels.json");
+        return server.getWorldPath(LevelResource.ROOT).resolve("bottled_levels.json");
     }
 
     private static void normalize(WorldBottleConfig config) {
-        config.maxLevels = MathHelper.clamp(config.maxLevels, MIN_CAPACITY, MAX_CAPACITY);
-        config.depositDamage = MathHelper.clamp(config.depositDamage, MIN_DEPOSIT_DAMAGE, MAX_DEPOSIT_DAMAGE);
-        config.cooldownSeconds = MathHelper.clamp(config.cooldownSeconds, MIN_COOLDOWN_SECONDS, MAX_COOLDOWN_SECONDS);
+        config.maxLevels = Mth.clamp(config.maxLevels, MIN_CAPACITY, MAX_CAPACITY);
+        config.depositDamage = Mth.clamp(config.depositDamage, MIN_DEPOSIT_DAMAGE, MAX_DEPOSIT_DAMAGE);
+        config.cooldownSeconds = Mth.clamp(config.cooldownSeconds, MIN_COOLDOWN_SECONDS, MAX_COOLDOWN_SECONDS);
     }
 }

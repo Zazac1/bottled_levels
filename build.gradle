@@ -1,85 +1,76 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
+base { archivesName = project.archive_base_name }
 
-base {
-	archivesName = project.archive_base_name
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods { "${project.mod_id}" { source sourceSets.main } }
+        }
+        client { }
+        server { args '--nogui' }
+    }
 }
 
-repositories {
-	mavenCentral()
-}
-
-loom {
-	mods {
-		"${project.mod_id}" {
-			sourceSet sourceSets.main
-		}
-	}
-
-	// Explicit development run profiles so the launcher can start both sides.
-	runs {
-		client { runDir = 'run-client' }
-		server { runDir = 'run-server' }
-	}
-}
+repositories { mavenCentral() }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	testImplementation "org.junit.jupiter:junit-jupiter:5.9.2"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.9.2"
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.9.2'
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
-}
-
-java {
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version,
+                'minecraft_version_range': project.minecraft_version_range,
+                'forge_version_range': project.forge_version_range,
+                'loader_version_range': project.loader_version_range
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
+    options.release = 17
+    options.encoding = 'UTF-8'
 }
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runServer') standardInput = System.in
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+tasks.named('test') { useJUnitPlatform() }
 
 jar {
-	from("LICENSE") {
-		rename { "${it}_${project.mod_id}" }
-	}
-}
-
-tasks.named("test") {
-	useJUnitPlatform()
-}
-
-// The remapped artifact is the file distributed to players.
-tasks.named("remapJar") {
-	archiveVersion = "${project.mod_version}+${project.minecraft_version}"
+    manifest {
+        attributes([
+            'Specification-Title': project.mod_id,
+            'Specification-Vendor': 'Zazac1',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.jar.archiveVersion,
+            'Implementation-Vendor': 'Zazac1'
+        ])
+    }
+    from('LICENSE') { rename { "${it}_${project.mod_id}" } }
 }
 
 publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archive_base_name
-			from components.java
-		}
-	}
-
-	repositories {
-	}
+    publications { mavenJava(MavenPublication) { artifact jar } }
+    repositories { }
 }

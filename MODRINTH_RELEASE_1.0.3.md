@@ -1,4 +1,4 @@
-# Modrinth release — Bottled Levels 1.0.3-1.20.1 (Fabric)
+# Modrinth release — Bottled Levels 1.0.3-1.20.1 (Forge)
 
 ## Version type
 
@@ -6,15 +6,15 @@ Release
 
 ## Version number
 
-1.0.3-1.20.1 (Fabric)
+1.0.3-1.20.1 (Forge)
 
 ## Version subtitle
 
-1.0.3 for Minecraft 1.20.1 (Fabric)
+1.0.3 for Minecraft 1.20.1 (Forge)
 
 ## Loader
 
-Fabric
+Forge
 
 ## Game version
 
@@ -24,12 +24,11 @@ Fabric
 
 Required:
 
-- Fabric API `>= 0.92.9+1.20.1`
-- Fabric Loader `>= 0.16.10`
+- Forge `>= 47.4.10`
 
 ## File
 
-`build/libs/bottledlevels-1.0.3+1.20.1.jar`
+`build/libs/bottledlevels-forge-1.0.3+1.20.1.jar`
 
 ## Version changelog
 

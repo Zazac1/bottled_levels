@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="MIT"
+
+[[mods]]
+modId="bottled_levels"
+version="${version}"
+displayName="Bottled Levels"
+authors="Zazac1"
+description='''Store and recover whole experience levels in a refillable bottle.'''
+logoFile="icon.png"
+
+[[dependencies.bottled_levels]]
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.bottled_levels]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
