@@ -32,10 +32,12 @@ Required:
 
 ## Version changelog
 
-### Empty bottle stacking
+### Forge 1.20.1 port
 
-- Fixed emptied XP Bottles not stacking with unused empty bottles.
+- Full Forge 47.4.10 implementation for Minecraft 1.20.1.
+- Preserves the refillable whole-level bottle, its ten visual stages, stack handling, cooldown, sounds, optional deposit damage, per-world configuration, and operator commands.
+- Includes correct Forge metadata and resource-pack metadata.
 
-### Recipe discovery
+### Development support
 
-- Fixed the XP Bottle recipe unlocking when obtaining either a Glass Bottle or Lapis Lazuli.
+- Local development server accepts offline/test accounts and does not enforce a whitelist.
