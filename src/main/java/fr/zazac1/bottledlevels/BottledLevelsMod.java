@@ -5,6 +5,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -18,7 +19,14 @@ public final class BottledLevelsMod {
     public static final RegistryObject<Item> XP_BOTTLE = ITEMS.register("xp_bottle", () -> new XpBottleItem(
             new Item.Properties().stacksTo(64)));
 
-    public BottledLevelsMod(IEventBus modBus) {
+    /**
+     * Forge 1.20.1 instantiates @Mod entry points with a no-argument
+     * constructor. The mod event bus is obtained from the loading context;
+     * constructor injection is a NeoForge API and causes Forge to reject the
+     * mod before either client or dedicated server can start.
+     */
+    public BottledLevelsMod() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         modBus.addListener(this::addCreativeTabEntries);
         BottledLevelsCommands.register();
