@@ -47,6 +47,24 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(JavaExec).configureEach {
     if (name == 'runServer') standardInput = System.in
+    if (name == 'runServer') {
+        // Local development must work with offline/test accounts. Keep this
+        // limited to the generated run directory; it never affects the
+        // packaged mod nor a production server installation.
+        doFirst {
+            File propertiesFile = file('run/server.properties')
+            Properties properties = new Properties()
+            if (propertiesFile.exists()) {
+                propertiesFile.withInputStream { properties.load(it) }
+            }
+            properties.setProperty('online-mode', 'false')
+            properties.setProperty('enforce-secure-profile', 'false')
+            properties.setProperty('white-list', 'false')
+            properties.setProperty('enforce-whitelist', 'false')
+            propertiesFile.parentFile.mkdirs()
+            propertiesFile.withOutputStream { properties.store(it, 'Local development server settings') }
+        }
+    }
 }
 
 java {
