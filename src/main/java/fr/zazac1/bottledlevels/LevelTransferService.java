@@ -28,10 +28,27 @@ public final class LevelTransferService {
         return value >= 0;
     }
 
-    public record Transfer(int playerLevelsAfter, int storedLevelsAfter, int movedLevels, boolean valid) {
+    public static final class Transfer {
+        private final int playerLevelsAfter;
+        private final int storedLevelsAfter;
+        private final int movedLevels;
+        private final boolean valid;
+
+        public Transfer(int playerLevelsAfter, int storedLevelsAfter, int movedLevels, boolean valid) {
+            this.playerLevelsAfter = playerLevelsAfter;
+            this.storedLevelsAfter = storedLevelsAfter;
+            this.movedLevels = movedLevels;
+            this.valid = valid;
+        }
+
         static Transfer rejected(int playerLevels, int storedLevels) {
             return new Transfer(playerLevels, storedLevels, 0, false);
         }
+
+        public int playerLevelsAfter() { return playerLevelsAfter; }
+        public int storedLevelsAfter() { return storedLevelsAfter; }
+        public int movedLevels() { return movedLevels; }
+        public boolean valid() { return valid; }
 
         public boolean changed() {
             return valid && movedLevels > 0;

@@ -1,15 +1,14 @@
 package fr.zazac1.bottledlevels;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.fml.RegistryObject;
 
 @Mod(BottledLevelsMod.MODID)
 public final class BottledLevelsMod {
@@ -17,7 +16,7 @@ public final class BottledLevelsMod {
     public static final ResourceLocation XP_BOTTLE_ID = new ResourceLocation(MODID, "xp_bottle");
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
     public static final RegistryObject<Item> XP_BOTTLE = ITEMS.register("xp_bottle", () -> new XpBottleItem(
-            new Item.Properties().stacksTo(64)));
+            new Item.Properties().stacksTo(64).tab(ItemGroup.TAB_MISC)));
 
     /**
      * Forge 1.20.1 instantiates @Mod entry points with a no-argument
@@ -28,13 +27,6 @@ public final class BottledLevelsMod {
     public BottledLevelsMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
-        modBus.addListener(this::addCreativeTabEntries);
         BottledLevelsCommands.register();
-    }
-
-    private void addCreativeTabEntries(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(XP_BOTTLE);
-        }
     }
 }

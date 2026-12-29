@@ -3,8 +3,8 @@ package fr.zazac1.bottledlevels;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.storage.FolderName;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -64,12 +64,12 @@ public final class WorldBottleConfig {
     }
 
     private static Path file(MinecraftServer server) {
-        return server.getWorldPath(LevelResource.ROOT).resolve("bottled_levels.json");
+        return server.getWorldPath(FolderName.ROOT).resolve("bottled_levels.json");
     }
 
     private static void normalize(WorldBottleConfig config) {
-        config.maxLevels = Mth.clamp(config.maxLevels, MIN_CAPACITY, MAX_CAPACITY);
-        config.depositDamage = Mth.clamp(config.depositDamage, MIN_DEPOSIT_DAMAGE, MAX_DEPOSIT_DAMAGE);
-        config.cooldownSeconds = Mth.clamp(config.cooldownSeconds, MIN_COOLDOWN_SECONDS, MAX_COOLDOWN_SECONDS);
+        config.maxLevels = MathHelper.clamp(config.maxLevels, MIN_CAPACITY, MAX_CAPACITY);
+        config.depositDamage = MathHelper.clamp(config.depositDamage, MIN_DEPOSIT_DAMAGE, MAX_DEPOSIT_DAMAGE);
+        config.cooldownSeconds = MathHelper.clamp(config.cooldownSeconds, MIN_COOLDOWN_SECONDS, MAX_COOLDOWN_SECONDS);
     }
 }
