@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -120,7 +121,7 @@ public class XpBottleItem extends Item {
         player.experienceProgress = progress;
         if (config.cooldownSeconds > 0) player.getCooldowns().addCooldown(this, config.cooldownSeconds * 20);
         if (depositing && config.damageOnDeposit && config.depositDamage > 0.0f) {
-            player.hurt(level.damageSources().generic(), config.depositDamage);
+            player.hurt(DamageSource.GENERIC, config.depositDamage);
         }
         playTransferSound(level, player, depositing, transfer.storedLevelsAfter(), config.maxLevels);
         return InteractionResult.CONSUME;
@@ -132,7 +133,8 @@ public class XpBottleItem extends Item {
             return true;
         }
 
-        ItemStack changedBottle = stack.copyWithCount(1);
+        ItemStack changedBottle = stack.copy();
+        changedBottle.setCount(1);
         writeContents(changedBottle, storedLevels, capacity);
         if (!canStoreChangedBottle(player, stack, changedBottle)) return false;
 
