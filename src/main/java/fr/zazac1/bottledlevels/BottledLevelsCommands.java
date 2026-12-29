@@ -7,6 +7,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -17,7 +19,7 @@ public final class BottledLevelsCommands {
 
     private static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("bottledlevels")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
                 .executes(context -> show(context.getSource()))
                 .then(Commands.literal("capacity").then(Commands.argument("levels", IntegerArgumentType.integer(WorldBottleConfig.MIN_CAPACITY, WorldBottleConfig.MAX_CAPACITY)).executes(context -> setCapacity(context.getSource(), IntegerArgumentType.getInteger(context, "levels")))))
                 .then(Commands.literal("damage")
