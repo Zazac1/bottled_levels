@@ -4,12 +4,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +40,7 @@ public class XpBottleItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(this)) {
-            if (!level.isClientSide()) player.displayClientMessage(Component.translatable("item.bottled_levels.xp_bottle.cooldown"), true);
+            if (!level.isClientSide()) player.displayClientMessage(new TranslatableComponent("item.bottled_levels.xp_bottle.cooldown"), true);
             return InteractionResultHolder.fail(stack);
         }
         if (player.isShiftKeyDown()) {
@@ -93,13 +95,13 @@ public class XpBottleItem extends Item {
     private InteractionResult transfer(Level level, Player player, InteractionHand hand, boolean depositing) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getCooldowns().isOnCooldown(this)) {
-            player.displayClientMessage(Component.translatable("item.bottled_levels.xp_bottle.cooldown"), true);
+            player.displayClientMessage(new TranslatableComponent("item.bottled_levels.xp_bottle.cooldown"), true);
             return InteractionResult.FAIL;
         }
 
         BottleContents contents = readContents(stack);
         if (contents.ambiguousLegacy()) {
-            player.displayClientMessage(Component.translatable("item.bottled_levels.xp_bottle.legacy_ambiguous"), true);
+            player.displayClientMessage(new TranslatableComponent("item.bottled_levels.xp_bottle.legacy_ambiguous"), true);
             return InteractionResult.FAIL;
         }
 
@@ -111,7 +113,7 @@ public class XpBottleItem extends Item {
         if (!transfer.changed()) return InteractionResult.CONSUME;
 
         if (!applyToOneBottle(player, stack, transfer.storedLevelsAfter(), config.maxLevels)) {
-            player.displayClientMessage(Component.translatable("item.bottled_levels.xp_bottle.inventory_full"), true);
+            player.displayClientMessage(new TranslatableComponent("item.bottled_levels.xp_bottle.inventory_full"), true);
             return InteractionResult.FAIL;
         }
 
@@ -120,7 +122,7 @@ public class XpBottleItem extends Item {
         player.experienceProgress = progress;
         if (config.cooldownSeconds > 0) player.getCooldowns().addCooldown(this, config.cooldownSeconds * 20);
         if (depositing && config.damageOnDeposit && config.depositDamage > 0.0f) {
-            player.hurt(level.damageSources().generic(), config.depositDamage);
+            player.hurt(DamageSource.GENERIC, config.depositDamage);
         }
         playTransferSound(level, player, depositing, transfer.storedLevelsAfter(), config.maxLevels);
         return InteractionResult.CONSUME;
@@ -132,7 +134,8 @@ public class XpBottleItem extends Item {
             return true;
         }
 
-        ItemStack changedBottle = stack.copyWithCount(1);
+        ItemStack changedBottle = stack.copy();
+        changedBottle.setCount(1);
         writeContents(changedBottle, storedLevels, capacity);
         if (!canStoreChangedBottle(player, stack, changedBottle)) return false;
 
@@ -209,10 +212,10 @@ public class XpBottleItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         BottleContents contents = readContents(stack);
         if (contents.ambiguousLegacy()) {
-            tooltip.add(Component.translatable("item.bottled_levels.xp_bottle.legacy_ambiguous").withStyle(ChatFormatting.RED));
+            tooltip.add(new TranslatableComponent("item.bottled_levels.xp_bottle.legacy_ambiguous").withStyle(ChatFormatting.RED));
             return;
         }
-        tooltip.add(Component.translatable("item.bottled_levels.xp_bottle.levels", contents.levels()).withStyle(ChatFormatting.GREEN));
+        tooltip.add(new TranslatableComponent("item.bottled_levels.xp_bottle.levels", contents.levels()).withStyle(ChatFormatting.GREEN));
     }
 
     private record BottleContents(int levels, boolean ambiguousLegacy) {

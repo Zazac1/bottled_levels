@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
@@ -38,7 +39,7 @@ public final class BottledLevelsCommands {
 
     private static int show(CommandSourceStack source) {
         WorldBottleConfig config = WorldBottleConfig.get(source.getServer());
-        source.sendSuccess(() -> Component.literal("Bottled Levels — capacity: " + config.maxLevels
+        source.sendSuccess(new TextComponent("Bottled Levels — capacity: " + config.maxLevels
                 + ", deposit damage: " + (config.damageOnDeposit ? config.depositDamage : "off")
                 + ", cooldown: " + config.cooldownSeconds + "s"), false);
         return Command.SINGLE_SUCCESS;
@@ -48,7 +49,7 @@ public final class BottledLevelsCommands {
         WorldBottleConfig config = WorldBottleConfig.get(source.getServer());
         config.maxLevels = levels;
         WorldBottleConfig.save(source.getServer());
-        source.sendSuccess(() -> Component.literal("Bottled Levels capacity set to " + levels + " levels."), true);
+        source.sendSuccess(new TextComponent("Bottled Levels capacity set to " + levels + " levels."), true);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -56,7 +57,7 @@ public final class BottledLevelsCommands {
         WorldBottleConfig config = WorldBottleConfig.get(source.getServer());
         config.damageOnDeposit = enabled;
         WorldBottleConfig.save(source.getServer());
-        source.sendSuccess(() -> Component.literal("Bottled Levels deposit damage " + (enabled ? "enabled." : "disabled.")), true);
+        source.sendSuccess(new TextComponent("Bottled Levels deposit damage " + (enabled ? "enabled." : "disabled.")), true);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -64,7 +65,7 @@ public final class BottledLevelsCommands {
         WorldBottleConfig config = WorldBottleConfig.get(source.getServer());
         config.depositDamage = amount;
         WorldBottleConfig.save(source.getServer());
-        source.sendSuccess(() -> Component.literal("Bottled Levels deposit damage set to " + amount + "."), true);
+        source.sendSuccess(new TextComponent("Bottled Levels deposit damage set to " + amount + "."), true);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -72,7 +73,7 @@ public final class BottledLevelsCommands {
         WorldBottleConfig config = WorldBottleConfig.get(source.getServer());
         config.cooldownSeconds = seconds;
         WorldBottleConfig.save(source.getServer());
-        source.sendSuccess(() -> Component.literal("Bottled Levels cooldown set to " + seconds + " seconds."), true);
+        source.sendSuccess(new TextComponent("Bottled Levels cooldown set to " + seconds + " seconds."), true);
         return Command.SINGLE_SUCCESS;
     }
 }
